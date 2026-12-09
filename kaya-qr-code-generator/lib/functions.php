@@ -31,49 +31,46 @@ function wpkqcg_doDisplayQRCode($p_qrcodeValues, $p_widgetArgs = array())
 	global $wpkqcg_qrcode_isDisplayed;
 	$wpkqcg_qrcode_isDisplayed = true;
 
-	// get QR Code values
-	foreach ($p_qrcodeValues as $i_attr => $i_val)
-	{
-		${'qrcodeMeta_' . $i_attr} = $i_val;
-	}
-
 	// set QR Code img ID
-	$qrcodeUniqueID	= rand(0, 99) . uniqid() . rand(0, 99);
+	$qrcodeUniqueID	= wp_rand(0, 99) . uniqid() . wp_rand(0, 99);
 	$qrcodeImgID	= esc_attr('wpkqcg_qrcode_outputimg_' . $qrcodeUniqueID);
 
 	// prepare QR Code values
-	$qrcodeTitle		= (!empty($qrcodeMeta_title)) ? esc_html($qrcodeMeta_title) : '';						// QR Code title
-	$qrcodeTitleAlign	= (!empty($qrcodeMeta_title_align)) ? esc_attr($qrcodeMeta_title_align) : '';			// Horizontal alignment of the QR Code title
-	$qrcodeTitleLevel	= (!empty($qrcodeMeta_title_level)) ? esc_attr($qrcodeMeta_title_level) : '';			// Heading level of the QR Code title
-	$qrcodeContent		= (!empty($qrcodeMeta_content)) ? esc_attr($qrcodeMeta_content) : '';					// Content to encode in QR Code
-	$qrcodeAnchor		= (!empty($qrcodeMeta_anchor)) ? esc_attr($qrcodeMeta_anchor) : '';						// Anchor link added to the automatic current page url
-	$qrcodeQueryString	= (!empty($qrcodeMeta_querystring)) ? esc_attr($qrcodeMeta_querystring) : '';			// Query String added to the automatic current page url
-	$qrcodeEccLevel		= (!empty($qrcodeMeta_ecclevel)) ? esc_attr($qrcodeMeta_ecclevel) : '';					// QR Code information repetition level
-	$qrcodeURL			= (!empty($qrcodeMeta_url)) ? esc_attr($qrcodeMeta_url) : '';							// QR Code image clickable link
-	$qrcodeNewWindow	= (!empty($qrcodeMeta_new_window)) ? esc_attr($qrcodeMeta_new_window) : '';				// Open link in a new window
-	$qrcodeContentURL	= (!empty($qrcodeMeta_content_url)) ? esc_attr($qrcodeMeta_content_url) : '';			// Use content or automatic current page URL as clickable link
-	$qrcodeCssShadow	= (!empty($qrcodeMeta_css_shadow)) ? esc_attr($qrcodeMeta_css_shadow) : '';				// Add shadows to QR Code image
-	$qrcodeNoCss		= (!empty($qrcodeMeta_no_css)) ? esc_attr($qrcodeMeta_no_css) : '';						// Remove plugin style from QR Code image
-	$qrcodeAlign		= (!empty($qrcodeMeta_align)) ? esc_attr($qrcodeMeta_align) : '';						// Horizontal alignment of the QR Code image
-	$qrcodeSize			= (!empty($qrcodeMeta_size)) ? esc_attr($qrcodeMeta_size) : '';							// Size in pixel of the QR Code image
-	$qrcodeBorder		= (!empty($qrcodeMeta_border)) ? esc_attr($qrcodeMeta_border) : '4';					// Border level of the QR Code image
-	$qrcodeColor		= (!empty($qrcodeMeta_color)) ? esc_attr($qrcodeMeta_color) : '';						// Hexadecimal color code of the QR Code image patterns
-	$qrcodeBgColor		= (!empty($qrcodeMeta_bgcolor)) ? esc_attr($qrcodeMeta_bgcolor) : '';					// Hexadecimal color code of the QR Code image background
-	$qrcodeAlt			= (!empty($qrcodeMeta_alt)) ? esc_attr($qrcodeMeta_alt) : 'QR Code';					// Image alternate text
-	$qrcodeDlButton		= (!empty($qrcodeMeta_download_button)) ? esc_attr($qrcodeMeta_download_button) : '';	// Add button to download QR Code image
-	$qrcodeDlText		= (!empty($qrcodeMeta_download_text)) ? esc_html($qrcodeMeta_download_text) : '';		// Download button text
-	$qrcodeDlAlign		= (!empty($qrcodeMeta_download_align)) ? esc_attr($qrcodeMeta_download_align) : '';		// Horizontal alignment of the download button
+	$qrcodeTitle		= (!empty($p_qrcodeValues['title'])) ? esc_html($p_qrcodeValues['title']) : '';						// QR Code title
+	$qrcodeTitleAlign	= (!empty($p_qrcodeValues['title_align'])) ? esc_attr($p_qrcodeValues['title_align']) : '';			// Horizontal alignment of the QR Code title
+	$qrcodeTitleLevel	= (!empty($p_qrcodeValues['title_level'])) ? esc_attr($p_qrcodeValues['title_level']) : '';			// Heading level of the QR Code title
+	$qrcodeContent		= (!empty($p_qrcodeValues['content'])) ? esc_attr($p_qrcodeValues['content']) : '';					// Content to encode in QR Code
+	$qrcodeAnchor		= (!empty($p_qrcodeValues['anchor'])) ? esc_attr($p_qrcodeValues['anchor']) : '';					// Anchor link added to the automatic current page url
+	$qrcodeQueryString	= (!empty($p_qrcodeValues['querystring'])) ? esc_attr($p_qrcodeValues['querystring']) : '';			// Query String added to the automatic current page url
+	$qrcodeEccLevel		= (!empty($p_qrcodeValues['ecclevel'])) ? esc_attr($p_qrcodeValues['ecclevel']) : '';				// QR Code information repetition level
+	$qrcodeURL			= (!empty($p_qrcodeValues['url'])) ? esc_attr($p_qrcodeValues['url']) : '';							// QR Code image clickable link
+	$qrcodeNewWindow	= (!empty($p_qrcodeValues['new_window'])) ? esc_attr($p_qrcodeValues['new_window']) : '';			// Open link in a new window
+	$qrcodeContentURL	= (!empty($p_qrcodeValues['content_url'])) ? esc_attr($p_qrcodeValues['content_url']) : '';			// Use content or automatic current page URL as clickable link
+	$qrcodeCssShadow	= (!empty($p_qrcodeValues['css_shadow'])) ? esc_attr($p_qrcodeValues['css_shadow']) : '';			// Add shadows to QR Code image
+	$qrcodeNoCss		= (!empty($p_qrcodeValues['no_css'])) ? esc_attr($p_qrcodeValues['no_css']) : '';					// Remove plugin style from QR Code image
+	$qrcodeAlign		= (!empty($p_qrcodeValues['align'])) ? esc_attr($p_qrcodeValues['align']) : '';						// Horizontal alignment of the QR Code image
+	$qrcodeSize			= (!empty($p_qrcodeValues['size'])) ? esc_attr($p_qrcodeValues['size']) : '';						// Size in pixel of the QR Code image
+	$qrcodeBorder		= (!empty($p_qrcodeValues['border'])) ? esc_attr($p_qrcodeValues['border']) : '4';					// Border level of the QR Code image
+	$qrcodeColor		= (!empty($p_qrcodeValues['color'])) ? esc_attr($p_qrcodeValues['color']) : '';						// Hexadecimal color code of the QR Code image patterns
+	$qrcodeBgColor		= (!empty($p_qrcodeValues['bgcolor'])) ? esc_attr($p_qrcodeValues['bgcolor']) : '';					// Hexadecimal color code of the QR Code image background
+	$qrcodeAlt			= (!empty($p_qrcodeValues['alt'])) ? esc_attr($p_qrcodeValues['alt']) : 'QR Code';					// Image alternate text
+	$qrcodeDlButton		= (!empty($p_qrcodeValues['download_button'])) ? esc_attr($p_qrcodeValues['download_button']) : '';	// Add button to download QR Code image
+	$qrcodeDlText		= (!empty($p_qrcodeValues['download_text'])) ? esc_html($p_qrcodeValues['download_text']) : '';		// Download button text
+	$qrcodeDlAlign		= (!empty($p_qrcodeValues['download_align'])) ? esc_attr($p_qrcodeValues['download_align']) : '';	// Horizontal alignment of the download button
+
 
 	// set content as current page url
 	if (empty($qrcodeContent))
 	{
+		$request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+
 		// Detection of fallback during an AJAX call (e.g., Ninja Forms)
-		if ((defined('DOING_AJAX') && DOING_AJAX) || str_contains($_SERVER['REQUEST_URI'], 'admin-ajax.php'))
+		if ((defined('DOING_AJAX') && DOING_AJAX) || (!empty($request_uri) && strpos($request_uri, 'admin-ajax.php') !== false))
 		{
 			if (!empty($_SERVER['HTTP_REFERER']))
 			{
 				// Cleaning of the received original URL
-				$qrcodeContent = esc_url_raw($_SERVER['HTTP_REFERER']);
+				$qrcodeContent = esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER']));
 			}
 			else
 			{
@@ -84,59 +81,67 @@ function wpkqcg_doDisplayQRCode($p_qrcodeValues, $p_widgetArgs = array())
 		else
 		{
 			// NORMAL OPERATION (Page loaded directly)
-			$qrcodeContent = esc_attr(esc_url((isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]"));
+			$scheme			= is_ssl() ? 'https://' : 'http://';
+			$http_host		= isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+			$current_url	= !empty($http_host) ? $scheme . $http_host . $request_uri : home_url($request_uri);
+			$qrcodeContent	= esc_attr(esc_url($current_url));
 		}
 
 		// Adding query strings and global anchors
-		$qrcodeContent .= (!empty($qrcodeQueryString)) ? esc_attr((!str_contains($qrcodeContent, '?') ? '?' : '&') . $qrcodeQueryString) : '';
+		$qrcodeContent .= (!empty($qrcodeQueryString)) ? esc_attr((strpos($qrcodeContent, '?') === false ? '?' : '&') . $qrcodeQueryString) : '';
 		$qrcodeContent .= (!empty($qrcodeAnchor)) ? esc_attr('#' . $qrcodeAnchor) : '';
 	}
 
-	// get QR Code URL for image link
-	$qrcodeLinkToClean = '';
-	$qrcodeLinkToDisplay = '';
-	if (!empty($qrcodeURL))
+	// get QR Code URL for image link (raw unescaped value first for accurate scheme inspection)
+	$qrcodeLinkRaw = '';
+	if (!empty($p_qrcodeValues['url']))
 	{
-		// from QR Code URL attribute
-		$qrcodeLinkToClean = filter_var($qrcodeURL, FILTER_SANITIZE_URL);
+		$qrcodeLinkRaw = trim((string) $p_qrcodeValues['url'], " \n\r\t\v\x00");
 	}
 	elseif (!empty($qrcodeContentURL))
 	{
-		// from QR Code content URL
-		$qrcodeLinkToClean = filter_var($qrcodeContent, FILTER_SANITIZE_URL);
+		// Decode entities from $qrcodeContent to inspect the real underlying URI
+		$qrcodeLinkRaw = trim(html_entity_decode($qrcodeContent, ENT_QUOTES, 'UTF-8'), " \n\r\t\v\x00");
 	}
 
 	// set QR Code image link sanitized and escaped
-	if (!empty($qrcodeLinkToClean))
+	$qrcodeLinkToDisplay = '';
+	if (!empty($qrcodeLinkRaw))
 	{
-		if (strtolower(esc_url_raw($qrcodeLinkToClean)) === strtolower($qrcodeLinkToClean)) // regular URL
+		// Decode HTML entities and strip ASCII control chars / whitespace that browsers ignore inside URI schemes (e.g. \x00-\x20, \x7F)
+		$normalizedLink = html_entity_decode($qrcodeLinkRaw, ENT_QUOTES, 'UTF-8');
+		$normalizedLink = preg_replace('/[\x00-\x20\x7F]+/', '', $normalizedLink);
+
+		// Allow relative URLs starting with / ? or # (but never protocol-relative //)
+		if (preg_match('/^(\/(?!\/)|\?|#)/', $normalizedLink))
 		{
-			$qrcodeLinkToDisplay = filter_var($qrcodeLinkToClean, FILTER_VALIDATE_URL);
-			$qrcodeLinkToDisplay = filter_var($qrcodeLinkToDisplay, FILTER_SANITIZE_URL);
-			$qrcodeLinkToDisplay = esc_attr(esc_url($qrcodeLinkToDisplay));
+			$qrcodeLinkToDisplay = esc_attr(esc_url($qrcodeLinkRaw));
 		}
-		elseif (filter_var($qrcodeLinkToClean, FILTER_VALIDATE_URL)) // allow custom URI scheme with hierarchy
+		elseif (preg_match('/^([a-z][a-z0-9+.-]*):/i', $normalizedLink, $schemeMatch))
 		{
-			$qrcodeLinkToDisplay = filter_var($qrcodeLinkToClean, FILTER_VALIDATE_URL);
-			$qrcodeLinkToDisplay = filter_var($qrcodeLinkToDisplay, FILTER_SANITIZE_URL);
-			$qrcodeLinkToDisplay = esc_attr($qrcodeLinkToDisplay);
-		}
-		elseif (
-			strpos($qrcodeLinkToClean, ':') !== false &&
-			preg_match("/^([a-z][a-z0-9+.-]*):(?:\\/\\/((?:(?=((?:[a-z0-9-._~!$&'()*+,;=:]|%[0-9A-F]{2})*))(\\3)@)?(?=(\\[[0-9A-F:.]{2,}\\]|(?:[a-z0-9-._~!$&'()*+,;=]|%[0-9A-F]{2})*))\\5(?::(?=(\\d*))\\6)?)(\\/(?=((?:[a-z0-9-._~!$&'()*+,;=:@\\/]|%[0-9A-F]{2})*))\\8)?|(\\/?(?!\\/)(?=((?:[a-z0-9-._~!$&'()*+,;=:@\\/]|%[0-9A-F]{2})*))\\10)?)(?:\\?(?=((?:[a-z0-9-._~!$&'()*+,;=:@\\/?]|%[0-9A-F]{2})*))\\11)?(?:#(?=((?:[a-z0-9-._~!$&'()*+,;=:@\\/?]|%[0-9A-F]{2})*))\\12)?$/i", $qrcodeLinkToClean)
-		) // allow custom URI scheme without hierarchy
-		{
-			$notAllowedInURIs = array(
-				"data:",
-				"mocha:",
-				"feed:",
-				"javascript:",
-				"livescript:",
-				"vbscript:"
+			$scheme = strtolower($schemeMatch[1]);
+
+			// Strictly block executable / dangerous URI schemes after full normalization
+			$blockedSchemes = array(
+				'javascript',
+				'vbscript',
+				'livescript',
+				'mocha',
+				'data',
+				'feed',
+				'blob',
+				'file',
+				'filesystem',
+				'about',
+				'jar',
 			);
-			$qrcodeLinkToDisplay = str_ireplace($notAllowedInURIs, "", $qrcodeLinkToClean);
-			$qrcodeLinkToDisplay = filter_var($qrcodeLinkToDisplay, FILTER_SANITIZE_URL);
-			$qrcodeLinkToDisplay = esc_attr($qrcodeLinkToDisplay);
+
+			if (!in_array($scheme, $blockedSchemes, true))
+			{
+				// Use esc_url() with a dynamic allowlist containing the validated custom scheme
+				$allowedProtocols    = array_unique(array_merge(wp_allowed_protocols(), array($scheme)));
+				$qrcodeLinkToDisplay = esc_attr(esc_url($qrcodeLinkRaw, $allowedProtocols));
+			}
 		}
 	}
 

@@ -57,6 +57,7 @@ class WPKQCG_Widget_qrcodewidget extends WP_Widget
 		$o .= '<div style="height: 0;clear: both;margin: 0;padding: 0;"></div>';
 		$o .= $args['after_widget'];
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme widget wrappers and QR code output are already escaped during generation.
 		echo $o;
 	}
 
@@ -80,6 +81,7 @@ class WPKQCG_Widget_qrcodewidget extends WP_Widget
 		$o .= $html_form_field;
 		$o .= '</p>';
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Widget form fields are escaped inside WPKQCG_Forms_QRCode::display_form_fields().
 		echo $o;
 	}
 
@@ -91,7 +93,7 @@ class WPKQCG_Widget_qrcodewidget extends WP_Widget
 	 */
 	public function update($new_instance, $old_instance)
 	{
-		if (empty($new_instance)) return '';
+		if (empty($new_instance)) return array();
 
 		//	validate fields values
 		$instance = WPKQCG_Forms_QRCode::validate_fields($new_instance);

@@ -32,7 +32,8 @@ class WPKQCG_Admin_Dashboard
 	{
 		add_action('admin_menu', array(__CLASS__, 'addAdminMenuPage'));
 		add_action('admin_enqueue_scripts', array(__CLASS__, 'addAdminCssJs'));
-		add_action('admin_post_wpkqcg_qr_code_generator_form', array(__CLASS__, 'doAdminPostRequests'));
+		add_action('admin_post_wpkqcg_edit_settings', array(__CLASS__, 'handleEditSettings'));
+		add_action('admin_post_wpkqcg_delete_settings', array(__CLASS__, 'handleDeleteSettings'));
 		add_action('admin_notices', array(__CLASS__, 'doAdminNotices'));
 	}
 
@@ -61,10 +62,10 @@ class WPKQCG_Admin_Dashboard
 	public static function getPluginInfos()
 	{
 		return array(
-			'title'		=> esc_attr('Kaya QR Code Generator'),
-			'page_name'	=> esc_attr__('Settings', 'kaya-qr-code-generator'),
+			'title'		=> 'Kaya QR Code Generator',
+			'page_name'	=> sanitize_text_field(__('Settings', 'kaya-qr-code-generator')),
 			'page_slug'	=> self::$_pageSlug,
-			'page_text'	=> esc_attr__('Generate QR codes using shortcodes, the Gutenberg block or widget, with no third-party services or dependencies.', 'kaya-qr-code-generator'),
+			'page_text'	=> sanitize_text_field(__('Generate QR codes using shortcodes, the Gutenberg block or widget, with no third-party services or dependencies.', 'kaya-qr-code-generator')),
 		);
 	}
 
@@ -103,58 +104,111 @@ class WPKQCG_Admin_Dashboard
 	}
 
 	/**
-	 * Manages admin page requests actions
-	 * Edit or reset the WPKQCG_qrcode_generator object and redirect.
-	 *
-	 * @return bool
-	 *
-	 * @since 1.5.0
+	 * Modify the notification settings
 	 */
-	public static function doAdminPostRequests()
+	public static function handleEditSettings()
 	{
-		if (empty($_POST) || empty($_POST['wpkqcg_action']) || empty($_POST['wpkqcg']))
-		{
-			return false;
-		}
-
 		if (!current_user_can('manage_options'))
 		{
-			return false;
+			wp_die(
+				'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+				403
+			);
 		}
 
-		if (!empty($_POST['wpkqcg_target']) && 'qr_code_generator' === $_POST['wpkqcg_target'])
+		if (
+			!isset($_POST['wpkqcg_nonce_edit_settings']) ||
+			!wp_verify_nonce(sanitize_key(wp_unslash($_POST['wpkqcg_nonce_edit_settings'])), 'wpkqcg_nonce_' . get_current_user_id())
+		)
+		{
+			wp_die(
+				'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+				403
+			);
+		}
+
+		$saved = false;
+
+		if (!empty($_POST['wpkqcg']) && is_array($_POST['wpkqcg']))
 		{
 			// include the WPKQCG_qrcode_generator class
 			require_once(WPKQCG_PLUGIN_PATH . 'lib/class.crud_qrcode_generator.php');
 
-			if ($_POST['wpkqcg_action'] == 'edit')
-			{
-				// init WPKQCG_qrcode_generator object for update
-				$kayaQRCodeGenerator = new WPKQCG_qrcode_generator('update');
-			}
-			elseif ($_POST['wpkqcg_action'] == 'delete')
-			{
-				// init WPKQCG_qrcode_generator object for reset
-				$kayaQRCodeGenerator = new WPKQCG_qrcode_generator('delete');
-			}
-
-			// set admin url query with the page and the action message
-			$adminUrlQuery = array(
-				'page'		=> self::$_pageSlug,
-				'message'	=> '1'
-			);
-
-			// set the basic admin url for redirection
-			$redirectURL = admin_url('admin.php?' . http_build_query($adminUrlQuery)) . '#settings';
-
-			// secure final url
-			$redirectURL = esc_url_raw($redirectURL);
-
-			wp_safe_redirect($redirectURL);
-			exit;
+			$data_sanitized			= map_deep(wp_unslash($_POST['wpkqcg']), 'sanitize_text_field');
+			$kayaQRCodeGenerator	= new WPKQCG_qrcode_generator('update', $data_sanitized);
+			$saved					= $kayaQRCodeGenerator->saved;
 		}
 
-		return false;
+		self::addAdminNotice(
+			$saved
+				? __('QR Code Generator settings saved successfully.', 'kaya-qr-code-generator')
+				: __('QR Code Generator settings failed to save.', 'kaya-qr-code-generator'),
+			$saved
+		);
+
+		self::redirectAfterAdminAction();
+	}
+
+	/**
+	 * Reset the notification settings
+	 */
+	public static function handleDeleteSettings()
+	{
+		if (!current_user_can('manage_options'))
+		{
+			wp_die(
+				'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+				403
+			);
+		}
+
+		if (
+			!isset($_POST['wpkqcg_nonce_delete_settings']) ||
+			!wp_verify_nonce(sanitize_key(wp_unslash($_POST['wpkqcg_nonce_delete_settings'])), 'wpkqcg_nonce_' . get_current_user_id())
+		)
+		{
+			wp_die(
+				'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+				403
+			);
+		}
+
+		$deleted = false;
+		$saved = false;
+
+		if (!empty($_POST['wpkqcg']) && is_array($_POST['wpkqcg']))
+		{
+			// include the WPKQCG_qrcode_generator class
+			require_once(WPKQCG_PLUGIN_PATH . 'lib/class.crud_qrcode_generator.php');
+
+			$data_sanitized			= map_deep(wp_unslash($_POST['wpkqcg']), 'sanitize_text_field');
+			$kayaQRCodeGenerator	= new WPKQCG_qrcode_generator('delete', $data_sanitized);
+			$deleted				= $kayaQRCodeGenerator->deleted;
+			$saved					= $kayaQRCodeGenerator->saved;
+		}
+
+		self::addAdminNotice(
+			($deleted && $saved)
+				? __('QR Code Generator settings reset successfully.', 'kaya-qr-code-generator')
+				: __('QR Code Generator settings failed to reset.', 'kaya-qr-code-generator'),
+			($deleted && $saved)
+		);
+
+		self::redirectAfterAdminAction();
+	}
+
+	/**
+	 * Secure redirection to the plugin's administration page.
+	 */
+	private static function redirectAfterAdminAction()
+	{
+		$adminUrlQuery = array(
+			'page'    => self::$_pageSlug
+		);
+		$redirectURL = admin_url('admin.php?' . http_build_query($adminUrlQuery) . '#settings');
+
+		wp_safe_redirect($redirectURL);
+		exit;
 	}
 
 	/**
@@ -171,11 +225,11 @@ class WPKQCG_Admin_Dashboard
 		$notices = get_option(self::$_noticeOptionName, array());
 		// add the notice to the actual list
 		array_push($notices, array(
-			'message'	=> $p_message,
+			'message'	=> sanitize_text_field($p_message),
 			'type'		=> (($p_success) ? '1' : '0')
 		));
 		// save notices
-		update_option(self::$_noticeOptionName, $notices);
+		update_option(self::$_noticeOptionName, $notices, false);
 	}
 
 	/**
@@ -187,7 +241,7 @@ class WPKQCG_Admin_Dashboard
 	public static function doAdminNotices()
 	{
 		$currentScreen = get_current_screen();
-		if (get_plugin_page_hookname(self::$_pageSlug, WP_KayaStudio_Plugins_Admin_Dashboard::$_pageSlug) !== $currentScreen->id)
+		if (!$currentScreen || get_plugin_page_hookname(self::$_pageSlug, WP_KayaStudio_Plugins_Admin_Dashboard::$_pageSlug) !== $currentScreen->id)
 		{
 			return false;
 		}
@@ -195,7 +249,7 @@ class WPKQCG_Admin_Dashboard
 		// get all notices
 		$notices = get_option(self::$_noticeOptionName, array());
 
-		$output = '';
+		$output_safe = '';
 		foreach ($notices as $i_notice)
 		{
 			// get notice message
@@ -212,17 +266,18 @@ class WPKQCG_Admin_Dashboard
 				$noticeTitle	= __('Success!', 'kaya-qr-code-generator');
 			}
 			// set notice HTML structure
-			$output .= '<div class="notice ' . esc_attr($noticeClasses) . ' is-dismissible">';
-			$output .= '<p><b>' . esc_html($noticeTitle) . '</b><br />' . esc_html($noticeMessage) . '</p>';
-			$output .= '</div>';
+			$output_safe .= '<div class="notice ' . esc_attr($noticeClasses) . ' is-dismissible">';
+			$output_safe .= '<p><b>' . esc_html($noticeTitle) . '</b><br />' . esc_html($noticeMessage) . '</p>';
+			$output_safe .= '</div>';
 		}
 
 		if (!empty($notices))
 		{
 			// display the notices
-			echo $output;
+			echo wp_kses_post($output_safe);
+
 			// delete notices to prevent other displaying
-			delete_option(self::$_noticeOptionName, array());
+			delete_option(self::$_noticeOptionName);
 		}
 	}
 }

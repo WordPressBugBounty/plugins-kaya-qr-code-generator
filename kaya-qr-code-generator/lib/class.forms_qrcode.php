@@ -320,7 +320,7 @@ class WPKQCG_Forms_QRCode
 	{
 		$fields_default = array();
 		//	get form fields array
-		$fields_Tab = WPKQCG_Forms_QRCode::get_fields();
+		$fields_Tab = self::get_fields();
 		//	get default values
 		foreach ($fields_Tab as $field)
 		{
@@ -338,7 +338,7 @@ class WPKQCG_Forms_QRCode
 	private static function get_field_by_slug($p_slug)
 	{
 		//	get form fields array
-		$fields_Tab = WPKQCG_Forms_QRCode::get_fields();
+		$fields_Tab = self::get_fields();
 		//	get field by slug
 		foreach ($fields_Tab as $field)
 		{
@@ -379,7 +379,7 @@ class WPKQCG_Forms_QRCode
 	 */
 	private static function get_accepted_options($p_slug)
 	{
-		$field = WPKQCG_Forms_QRCode::get_field_by_slug($p_slug);
+		$field = self::get_field_by_slug($p_slug);
 
 		if (isset($field['_options'])) return $field['_options'];
 
@@ -392,7 +392,7 @@ class WPKQCG_Forms_QRCode
 	public static function display_form_fields($p_fields_val = false, $p_function_ids = false)
 	{
 		//	get form fields
-		$form_fields = WPKQCG_Forms_QRCode::get_form_fields($p_fields_val, $p_function_ids);
+		$form_fields = self::get_form_fields($p_fields_val, $p_function_ids);
 		//	display form fields
 		$o = WPKQCG_Forms::display_form($form_fields, false);
 
@@ -405,9 +405,9 @@ class WPKQCG_Forms_QRCode
 	public static function display_form_fields_options($p_fields_val = false, $p_function_ids = false)
 	{
 		//	get form fields
-		$form_fields = WPKQCG_Forms_QRCode::get_form_fields($p_fields_val, $p_function_ids);
+		$form_fields = self::get_form_fields($p_fields_val, $p_function_ids);
 		//	get form options
-		$form_options = WPKQCG_Forms_QRCode::get_form_options();
+		$form_options = self::get_form_options();
 		//	display form fields
 		$o = WPKQCG_Forms::display_form($form_fields, $form_options);
 
@@ -421,7 +421,7 @@ class WPKQCG_Forms_QRCode
 	{
 		$fields_Obj = array();
 		//	get form fields array
-		$fields_Tab = WPKQCG_Forms_QRCode::get_fields();
+		$fields_Tab = self::get_fields();
 
 		foreach ($fields_Tab as $field)
 		{
@@ -441,7 +441,7 @@ class WPKQCG_Forms_QRCode
 				$field_val = isset($p_fields_val[$form_field->_meta_slug]) ? $p_fields_val[$form_field->_meta_slug] : false;
 			}
 			//	validate field value
-			$form_field->_value = WPKQCG_Forms_QRCode::validate_field($form_field->_meta_slug, $field_val, $form_field->_value_default);
+			$form_field->_value = self::validate_field($form_field->_meta_slug, $field_val, $form_field->_value_default);
 			//	get callable functions to set ids values
 			if (!$p_function_ids)
 			{
@@ -454,8 +454,8 @@ class WPKQCG_Forms_QRCode
 				$function_ids_name	= $p_function_ids['_name'];
 			}
 			//	set ids values : field id and name
-			$form_field->_id	= WPKQCG_Forms_QRCode::set_field_id($form_field->_meta_slug, $function_ids_id);
-			$form_field->_name	= WPKQCG_Forms_QRCode::set_field_name($form_field->_meta_slug, $function_ids_name);
+			$form_field->_id	= self::set_field_id($form_field->_meta_slug, $function_ids_id);
+			$form_field->_name	= self::set_field_name($form_field->_meta_slug, $function_ids_name);
 			//	Add object to the list
 			$fields_Obj[] = $form_field;
 		}
@@ -477,7 +477,7 @@ class WPKQCG_Forms_QRCode
 		else
 		{
 			//	generate unique field id
-			$field_unique_id = rand(0, 99) . uniqid() . rand(0, 99);
+			$field_unique_id = wp_rand(0, 99) . uniqid() . wp_rand(0, 99);
 			$field_id = 'wpkqcg_data_' . $p_meta_slug . '_' . $field_unique_id;
 		}
 
@@ -729,7 +729,7 @@ class WPKQCG_Forms_QRCode
 	{
 		$fields_valid = array();
 		//	get form fields array
-		$fields_Tab = WPKQCG_Forms_QRCode::get_fields();
+		$fields_Tab = self::get_fields();
 
 		foreach ($fields_Tab as $field)
 		{
@@ -739,7 +739,7 @@ class WPKQCG_Forms_QRCode
 			if ($_meta_type !== 'section_head')
 			{
 				//	validate field value
-				$fields_valid[$_meta_slug] = WPKQCG_Forms_QRCode::validate_field($_meta_slug, (isset($p_fields_values[$_meta_slug]) ? $p_fields_values[$_meta_slug] : NULL), $_value_default);
+				$fields_valid[$_meta_slug] = self::validate_field($_meta_slug, (isset($p_fields_values[$_meta_slug]) ? $p_fields_values[$_meta_slug] : NULL), $_value_default);
 			}
 		}
 
@@ -761,13 +761,13 @@ class WPKQCG_Forms_QRCode
 		}
 		elseif ($p_field_slug == 'title_align')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	title_align is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
 		elseif ($p_field_slug == 'title_level')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	title_level is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
@@ -775,7 +775,7 @@ class WPKQCG_Forms_QRCode
 		elseif ($p_field_slug == 'content')
 		{
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value)) ? $p_field_value : $p_field_value_default;	//	content is string
-			$field_valid = WPKQCG_Forms_QRCode::sanitize_qrCodeContent($field_valid);
+			$field_valid = self::sanitize_qrCodeContent($field_valid);
 		}
 		elseif ($p_field_slug == 'dynamic_content')
 		{
@@ -797,18 +797,18 @@ class WPKQCG_Forms_QRCode
 		//	image settings
 		elseif ($p_field_slug == 'ecclevel')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	ecclevel is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
 		elseif ($p_field_slug == 'size')
 		{
-			$field_valid = (!empty($p_field_value) && is_numeric(intval($p_field_value))) ? intval($p_field_value) : $p_field_value_default;	//	size is numeric
+			$field_valid = (!empty($p_field_value) && is_numeric(intval($p_field_value))) ? absint($p_field_value) : $p_field_value_default;	//	size is numeric
 			$field_valid = sanitize_key($field_valid);
 		}
 		elseif ($p_field_slug == 'border')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	border is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
@@ -832,7 +832,7 @@ class WPKQCG_Forms_QRCode
 		}
 		elseif ($p_field_slug == 'align')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	align is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
@@ -879,7 +879,7 @@ class WPKQCG_Forms_QRCode
 		}
 		elseif ($p_field_slug == 'download_align')
 		{
-			$accepted_options = WPKQCG_Forms_QRCode::get_accepted_options($p_field_slug);
+			$accepted_options = self::get_accepted_options($p_field_slug);
 			$field_valid = (!empty($p_field_value) && is_string($p_field_value) && array_key_exists($p_field_value, $accepted_options)) ? $p_field_value : $p_field_value_default;	//	download_align is string and key
 			$field_valid = sanitize_text_field($field_valid);
 		}
@@ -894,9 +894,9 @@ class WPKQCG_Forms_QRCode
 	 */
 	public static function sanitize_qrCodeContent($str)
 	{
-		$filtered = WPKQCG_Forms_QRCode::_sanitize_qrCodeContents($str, false);
+		$filtered = self::_sanitize_qrCodeContents($str, false);
 
-		return apply_filters('sanitize_text_field', $filtered, $str);
+		return apply_filters('wpkqcg_sanitize_qrcode_content', $filtered, $str);
 	}
 
 	/**

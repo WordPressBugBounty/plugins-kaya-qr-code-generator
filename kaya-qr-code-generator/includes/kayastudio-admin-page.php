@@ -7,6 +7,16 @@
  * @version 1.1.0
  */
 
+if (!defined('ABSPATH'))
+{
+	exit; // Exit if accessed directly
+}
+
+if (!is_admin())
+{
+	exit; // Exit if accessed outside dashboard
+}
+
 /**
  * Displays Kaya Studio page.
  */
@@ -14,9 +24,12 @@ if (!function_exists('kayastudio_plugins_admin_doMainPage'))
 {
 	function kayastudio_plugins_admin_doMainPage()
 	{
-		if (!current_user_can('edit_posts'))
+		if (!current_user_can('manage_options'))
 		{
-			wp_die('<p>' . esc_html__('You do not have sufficient permissions.') . '</p>');
+			wp_die(
+				'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+				403
+			);
 		}
 
 		global $wp_kayastudio_dashboard_pluginsList;

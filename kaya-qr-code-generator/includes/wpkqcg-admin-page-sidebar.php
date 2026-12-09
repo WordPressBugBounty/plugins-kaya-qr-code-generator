@@ -5,6 +5,16 @@
  * Displays Kaya QR Code Generator admin page sidebar.
  */
 
+if (!defined('ABSPATH'))
+{
+	exit; // Exit if accessed directly
+}
+
+if (!is_admin())
+{
+	exit; // Exit if accessed outside dashboard
+}
+
 /**
  * Displays QR Code Generator page sidebar.
  */
@@ -12,7 +22,10 @@ function wpkqcg_admin_doPageSidebar()
 {
 	if (!current_user_can('manage_options'))
 	{
-		wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
+		wp_die(
+			'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+			403
+		);
 	}
 
 ?>

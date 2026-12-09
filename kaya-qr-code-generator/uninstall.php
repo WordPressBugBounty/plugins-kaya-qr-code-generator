@@ -15,10 +15,10 @@ delete_option('wpkqcg_kaya_qr_code_generator_admin_notices');
 // delete multisite settings an notices options
 if (is_multisite())
 {
-	$subSites = get_sites();
-	foreach ($subSites as $i_site)
+	$wpkqcg_subSites = get_sites();
+	foreach ($wpkqcg_subSites as $wpkqcg_subSites_site)
 	{
-		switch_to_blog($i_site->blog_id);
+		switch_to_blog($wpkqcg_subSites_site->blog_id);
 		if (get_option('wpkqcg_qrcode_generator'))
 		{
 			delete_option('wpkqcg_qrcode_generator');

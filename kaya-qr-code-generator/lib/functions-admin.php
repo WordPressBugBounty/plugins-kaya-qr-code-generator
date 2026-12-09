@@ -231,17 +231,27 @@ function wpkqcg_admin_getAllPostTypesAsList()
  */
 function wpkqcg_admin_getUsersRoles()
 {
-	global $wp_roles;
+	$wp_roles_obj = wp_roles();
 	$usersRoles = array();
-	foreach ($wp_roles->get_names() as $i_roleKey => $i_roleValue)
+
+	foreach ($wp_roles_obj->get_names() as $i_roleKey => $i_roleValue)
 	{
-		$usersRoles[] = array('id' => $i_roleKey, 'name' => $i_roleValue);
+		$usersRoles[] = array(
+			'id' => sanitize_key($i_roleKey),
+			'name' => translate_user_role($i_roleValue)
+		);
 	}
 
 	// add super admin role for multisite
 	if (is_multisite())
 	{
-		array_unshift($usersRoles, array('id' => 'superadmin', 'name' => __('Super Admin')));
+		array_unshift(
+			$usersRoles,
+			array(
+				'id' => 'superadmin',
+				'name' => __('Super Admin', 'kaya-qr-code-generator')
+			)
+		);
 	}
 
 	return $usersRoles;

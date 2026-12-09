@@ -7,11 +7,10 @@
  * Author URI:  https://kayastudio.fr
  * Donate link: https://dotkaya.org/a-propos/
  * Contributors: kayastudio
- * Requires at least: 5.0.0
- * Tested up to: 7.1
- * Stable tag: 1.7.2
- * Version: 1.7.2
- * Requires PHP: 5.4
+ * Requires at least: 5.8
+ * Stable tag: 1.8.0
+ * Version: 1.8.0
+ * Requires PHP: 7.0
  * Text Domain: kaya-qr-code-generator
  * Domain Path: /languages
  * License: GPLv2 or later
@@ -23,7 +22,7 @@ if (!defined('ABSPATH'))
 	exit; // Exit if accessed directly
 }
 
-if (!defined('WPKQCG_VERSION'))				define('WPKQCG_VERSION', '1.7.2');
+if (!defined('WPKQCG_VERSION'))				define('WPKQCG_VERSION', '1.8.0');
 if (!defined('WPKQCG_FILE'))				define('WPKQCG_FILE', plugin_basename(__FILE__));
 if (!defined('WPKQCG_PLUGIN_URL'))			define('WPKQCG_PLUGIN_URL', plugin_dir_url(__FILE__));
 if (!defined('WPKQCG_PLUGIN_PATH'))			define('WPKQCG_PLUGIN_PATH', plugin_dir_path(__FILE__));
@@ -41,16 +40,15 @@ require_once(WPKQCG_PLUGIN_PATH . 'lib/class.shortcodes_qrcodeshortcode.php');
 require_once(WPKQCG_PLUGIN_PATH . 'lib/class.widgets_qrcodewidget.php');
 // Include the Metabox class
 require_once(WPKQCG_PLUGIN_PATH . 'lib/class.metabox_qrcodemetabox.php');
-
 // Include Kaya Studio Admin Dashboard class
 require_once(WPKQCG_PLUGIN_PATH . 'lib/class.admin_dashboard_kayastudio.php');
 // Include Kaya Studio Admin Plugins Dashboard class
 require_once(WPKQCG_PLUGIN_PATH . 'lib/class.admin_dashboard_kayastudio_plugins.php');
 // Include Kaya QR Code Generator Dashboard class
 require_once(WPKQCG_PLUGIN_PATH . 'lib/class.admin_dashboard_wpkqcg.php');
-
 // Include the main admin functions
 require_once(WPKQCG_PLUGIN_PATH . 'lib/functions-admin.php');
+
 
 /**
  * Load Localisation files.
@@ -183,7 +181,7 @@ function wpkqcg_plugin_displayActionLinks($links, $file)
 	if (WPKQCG_FILE === $file)
 	{
 		$actionLinks = array(
-			'ks_panel'		=> '<a href="' . esc_url(admin_url('admin.php?page=' . WPKQCG_Admin_Dashboard::$_pageSlug)) . '" title="' . esc_html__('QR Code Generator settings', 'kaya-qr-code-generator') . '">' . esc_html__('Settings', 'kaya-qr-code-generator') . '</a>',
+			'ks_panel'		=> '<a href="' . esc_url(admin_url('admin.php?page=' . WPKQCG_Admin_Dashboard::$_pageSlug)) . '" title="' . esc_attr__('QR Code Generator settings', 'kaya-qr-code-generator') . '">' . esc_html__('Settings', 'kaya-qr-code-generator') . '</a>',
 			'ks_plugins'	=> '<a href="' . esc_url('https://profiles.wordpress.org/kayastudio#content-plugins') . '" target="_blank" rel="noopener noreferrer" title="' . esc_attr__('Other plugins by Kaya Studio', 'kaya-qr-code-generator') . '">' . esc_html__('Other plugins', 'kaya-qr-code-generator') . '</a>',
 		);
 
@@ -192,7 +190,7 @@ function wpkqcg_plugin_displayActionLinks($links, $file)
 
 	return (array) $links;
 }
-add_filter('plugin_action_links', 'wpkqcg_plugin_displayActionLinks', 10, 2);
+add_filter('plugin_action_links_' . WPKQCG_FILE, 'wpkqcg_plugin_displayActionLinks', 10, 2);
 
 
 /**

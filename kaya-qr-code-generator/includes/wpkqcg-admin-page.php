@@ -7,6 +7,16 @@
  * @since 1.4.1
  */
 
+if (!defined('ABSPATH'))
+{
+	exit; // Exit if accessed directly
+}
+
+if (!is_admin())
+{
+	exit; // Exit if accessed outside dashboard
+}
+
 /**
  * Display QR Code Generator Page.
  */
@@ -14,10 +24,11 @@ function wpkqcg_admin_doOptionPage()
 {
 	if (!current_user_can('manage_options'))
 	{
-		wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
+		wp_die(
+			'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+			403
+		);
 	}
-
-	$wpkqcg_active_tab = 'overview';
 
 	$wpkqcg_footer = sprintf(/* translators: 1: Plugin Name 2: Plugin Version */__('%1$s - Version %2$s', 'kaya-qr-code-generator'), 'Kaya QR Code Generator', WPKQCG_VERSION);
 ?>
@@ -225,48 +236,8 @@ function wpkqcg_admin_doOptionPage()
 							// img preview preparation
 							$currentPostID			= false;
 							$currentPostPermalink	= '';
-							$currentAdminURL		= (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
+							$currentAdminURL		= admin_url('admin.php?page=' . WPKQCG_Admin_Dashboard::$_pageSlug);
 							$formFieldsValidated	= WPKQCG_Forms_QRCode::validate_fields($formFieldsDefaultValues);
-
-							// shortcode html
-							$qrcodeShortcodeHTML = '<input type="hidden" id="wpkqcg_shortcode_generator_sc_name" value="kaya_qrcode" />';
-							$qrcodeShortcodeHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_sc_name_dynamic" value="kaya_qrcode_dynamic" />';
-							$qrcodeShortcodeHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_fields_default" value="' . esc_attr(json_encode($formFieldsDefaultValues)) . '" />';
-
-							$qrcodeShortcodeHTML .= '<div class="ks-wp-dashboard-page-generated-shortcode">';
-							$qrcodeShortcodeHTML .= '<code id="wpkqcg_shortcode_generator_display">' . esc_html($shortcodeGenerated) . '</code>';
-							$qrcodeShortcodeHTML .= '<button 
-								type="button" 
-								class="ks-wp-dashboard-page-generated-shortcode-copy" 
-								id="wpkqcg_shortcode_generator_copy" 
-								data-copy-text="' . esc_attr__('Copy', 'kaya-qr-code-generator') . '"
-								data-copied-text="' . esc_attr__('Copied', 'kaya-qr-code-generator') . '"
-								aria-label="' . esc_attr__('Copy shortcode', 'kaya-qr-code-generator') . '"
-								>';
-							$qrcodeShortcodeHTML .= esc_html__('Copy', 'kaya-qr-code-generator');
-							$qrcodeShortcodeHTML .= '</button>';
-							$qrcodeShortcodeHTML .= '</div>';
-
-
-							// img html
-							$qrcodeImgHTML = '<input type="hidden" id="wpkqcg_shortcode_generator_content_post_id" value="' . esc_attr($currentPostID) . '" />';
-							$qrcodeImgHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_content_url_admin" value="' . esc_attr(esc_url($currentAdminURL)) . '" />';
-							$qrcodeImgHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_content_url_default" value="' . esc_attr(esc_url($currentPostPermalink)) . '" />';
-							$qrcodeImgHTML .= '<div id="wpkqcg_shortcode_generator_preview_img">';
-							$qrcodeImgHTML .= '<div>' . wpkqcg_doDisplayQRCode($formFieldsValidated) . '</div>';
-							$qrcodeImgHTML .= '<div>';
-							$qrcodeImgHTML .= '<button type="button" onclick="wpkqcg_qrcode_preview_download();" id="wpkqcg_shortcode_generator_preview_open" class="button button-secondary is-button is-default is-large">' . esc_html__('Download QR code', 'kaya-qr-code-generator') . '</button>';
-							$qrcodeImgHTML .= '</div></div>';
-
-							// alert permalink html
-							$qrcodeAlertHTML = '<div id="wpkqcg_shortcode_generator_preview_permalink_alert" class="ks-wp-dashboard-page-generator-alert" style="display:none;">';
-							$qrcodeAlertHTML .= esc_html__('The QR code preview is not available on the plugin settings page when using the permalink as content.', 'kaya-qr-code-generator');
-							$qrcodeAlertHTML .= '</div>';
-
-							// alert dynamic html
-							$qrcodeAlertHTML .= '<div id="wpkqcg_shortcode_generator_preview_dynamic_alert" class="ks-wp-dashboard-page-generator-alert" style="display:none;">';
-							$qrcodeAlertHTML .= esc_html__('The QR code preview is not available with dynamic content.', 'kaya-qr-code-generator');
-							$qrcodeAlertHTML .= '</div>';
 
 							?>
 
@@ -278,7 +249,22 @@ function wpkqcg_admin_doOptionPage()
 									</p>
 								</div>
 
-								<?= $qrcodeShortcodeHTML; ?>
+								<input type="hidden" id="wpkqcg_shortcode_generator_sc_name" value="kaya_qrcode" />
+								<input type="hidden" id="wpkqcg_shortcode_generator_sc_name_dynamic" value="kaya_qrcode_dynamic" />
+								<input type="hidden" id="wpkqcg_shortcode_generator_fields_default" value="<?php echo esc_attr(wp_json_encode($formFieldsDefaultValues)); ?>" />
+
+								<div class="ks-wp-dashboard-page-generated-shortcode">
+									<code id="wpkqcg_shortcode_generator_display"><?php echo esc_html($shortcodeGenerated); ?></code>
+									<button
+										type="button"
+										class="ks-wp-dashboard-page-generated-shortcode-copy"
+										id="wpkqcg_shortcode_generator_copy"
+										data-copy-text="<?php esc_attr_e('Copy', 'kaya-qr-code-generator'); ?>"
+										data-copied-text="<?php esc_attr_e('Copied', 'kaya-qr-code-generator'); ?>"
+										aria-label="<?php esc_attr_e('Copy shortcode', 'kaya-qr-code-generator'); ?>">
+										<?php esc_html_e('Copy', 'kaya-qr-code-generator'); ?>
+									</button>
+								</div>
 
 								<script>
 									document.addEventListener('DOMContentLoaded', function() {
@@ -318,7 +304,33 @@ function wpkqcg_admin_doOptionPage()
 									</p>
 								</div>
 
-								<?= $qrcodeImgHTML . $qrcodeAlertHTML; ?>
+								<input type="hidden" id="wpkqcg_shortcode_generator_content_post_id" value="<?php echo esc_attr((string) $currentPostID); ?>" />
+								<input type="hidden" id="wpkqcg_shortcode_generator_content_url_admin" value="<?php echo esc_url($currentAdminURL); ?>" />
+								<input type="hidden" id="wpkqcg_shortcode_generator_content_url_default" value="<?php echo esc_url($currentPostPermalink); ?>" />
+
+								<div id="wpkqcg_shortcode_generator_preview_img">
+									<div>
+										<?php
+
+										// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- QR code markup is escaped internally during generation.
+										echo wpkqcg_doDisplayQRCode($formFieldsValidated);
+
+										?>
+									</div>
+									<div>
+										<button type="button" onclick="wpkqcg_qrcode_preview_download();" id="wpkqcg_shortcode_generator_preview_open" class="button button-secondary is-button is-default is-large">
+											<?php esc_html_e('Download QR code', 'kaya-qr-code-generator'); ?>
+										</button>
+									</div>
+								</div>
+
+								<div id="wpkqcg_shortcode_generator_preview_permalink_alert" class="ks-wp-dashboard-page-generator-alert" style="display:none;">
+									<?php esc_html_e('The QR code preview is not available on the plugin settings page when using the permalink as content.', 'kaya-qr-code-generator'); ?>
+								</div>
+
+								<div id="wpkqcg_shortcode_generator_preview_dynamic_alert" class="ks-wp-dashboard-page-generator-alert" style="display:none;">
+									<?php esc_html_e('The QR code preview is not available with dynamic content.', 'kaya-qr-code-generator'); ?>
+								</div>
 							</div>
 
 							<div class="ks-wp-dashboard-page-settings-section-header ks-wp-dashboard-page-settings-section-header-spaced">
@@ -329,7 +341,12 @@ function wpkqcg_admin_doOptionPage()
 							</div>
 
 							<div class="ks-wp-dashboard-page-settings-fields">
-								<?= $formFieldsHTML; ?>
+								<?php
+
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Form fields and inline handlers are built and escaped in WPKQCG_Forms_QRCode::display_form_fields_options().
+								echo $formFieldsHTML;
+
+								?>
 							</div>
 
 						</div>
@@ -378,68 +395,6 @@ function wpkqcg_admin_doOptionPage()
 							$wpkqcg_textReset			= __('Reset settings', 'kaya-qr-code-generator');
 							$wpkqcg_textResetConfirm	= __('Do you want to delete the current settings?', 'kaya-qr-code-generator');
 
-							// QR Code Generator customs roles inputs
-							$wpkqcg_customRoles = wpkqcg_admin_getUsersRoles();
-							$wpkqcg_customRoles_inputs = '';
-							foreach ($wpkqcg_customRoles as $i_role)
-							{
-								$roleKey = esc_attr($i_role['id']);
-								$roleValue = esc_html(translate_user_role($i_role['name']));
-
-								$wpkqcg_customRoles_inputs .= '<label for="wpkqcg_shortcode_assistant_to_' . $roleKey . '">';
-								$wpkqcg_customRoles_inputs .= '<input id="wpkqcg_shortcode_assistant_to_' . $roleKey . '" name="wpkqcg[data][_shortcode_assistant_to_' . $roleKey . ']" value="1" type="checkbox" ' .
-									checked(
-										!empty($kayaQRCodeGenerator->data->{'_shortcode_assistant_to_' . $roleKey}),
-										true,
-										false
-									) .
-									'>';
-								$wpkqcg_customRoles_inputs .=  $roleValue;
-								$wpkqcg_customRoles_inputs .= '</label>';
-							}
-
-							// QR Code Generator public post types
-							$wpkqcg_postTypes = wpkqcg_admin_getAllPostTypesAsList();
-							unset($wpkqcg_postTypes['wpkqcg_admin_dashboard']);
-							$wpkqcg_postTypes_inputs = '';
-							foreach ($wpkqcg_postTypes as $i_postTypeKey => $i_postTypeValue)
-							{
-								$postType_key	= esc_attr($i_postTypeKey);
-								$postTypeObj	= get_post_type_object($postType_key);
-								$postTypeValue	= esc_html($postTypeObj->label);
-
-								$wpkqcg_postTypes_inputs .= '<label for="wpkqcg_shortcode_assistant_in_' . $postType_key . '">';
-								$wpkqcg_postTypes_inputs .= '<input id="wpkqcg_shortcode_assistant_in_' . $postType_key . '" name="wpkqcg[data][_shortcode_assistant_in_' . $postType_key . ']" value="1" type="checkbox" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_in_' . $postType_key}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_in_' . $postType_key}) ? 'checked' : '') . '>';
-								$wpkqcg_postTypes_inputs .=  $postTypeValue;
-								$wpkqcg_postTypes_inputs .= '</label>';
-							}
-
-							// QR Code Generator light form input
-							$wpkqcg_lightForm_inputs = '<label for="wpkqcg_shortcode_assistant_light">';
-							$wpkqcg_lightForm_inputs .= '<input id="wpkqcg_shortcode_assistant_light" name="wpkqcg[data][_shortcode_assistant_light]" value="1" type="checkbox" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_light'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_light'}) ? 'checked' : '') . '>';
-							$wpkqcg_lightForm_inputs .=  __('Activate', 'kaya-qr-code-generator');
-							$wpkqcg_lightForm_inputs .= '</label>';
-
-							// QR Code Generator meta box context inputs
-							$wpkqcg_metaboxContext_inputs = '<select id="wpkqcg_shortcode_assistant_metabox_context" name="wpkqcg[data][_shortcode_assistant_metabox_context]">';
-							$wpkqcg_metaboxContext_inputs .= '<option value="normal" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'} == 'normal') ? 'selected="selected"' : '') . '>' . esc_html__('Normal location', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxContext_inputs .= '<option value="advanced" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'} == 'advanced') ? 'selected="selected"' : '') . '>' . esc_html__('Advanced location', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxContext_inputs .= '</select>';
-
-							// QR Code Generator meta box priority inputs
-							$wpkqcg_metaboxPriority_inputs = '<select id="wpkqcg_shortcode_assistant_metabox_priority" name="wpkqcg[data][_shortcode_assistant_metabox_priority]">';
-							$wpkqcg_metaboxPriority_inputs .= '<option value="high" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'} == 'high') ? 'selected="selected"' : '') . '>' . esc_html__('High priority', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxPriority_inputs .= '<option value="core" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'} == 'core') ? 'selected="selected"' : '') . '>' . esc_html__('Core priority', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxPriority_inputs .= '<option value="default" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'} == 'default') ? 'selected="selected"' : '') . '>' . esc_html__('Default priority', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxPriority_inputs .= '<option value="low" ' . ((isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'}) && $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'} == 'low') ? 'selected="selected"' : '') . '>' . esc_html__('Low priority', 'kaya-qr-code-generator') . '</option>';
-							$wpkqcg_metaboxPriority_inputs .= '</select>';
-
-							// QR Code Generator default image color input
-							$wpkqcg_imageDefaultColor_inputs = '<input id="wpkqcg_shortcode_assistant_image_defaultColor" name="wpkqcg[data][_shortcode_assistant_image_defaultColor]" type="text" class="wp-kqcg-color-picker" value="' . (isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultColor'}) ? $kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultColor'} : '#000000') . '" />';
-
-							// QR Code Generator default image background-color input
-							$wpkqcg_imageDefaultBGColor_inputs = '<input id="wpkqcg_shortcode_assistant_image_defaultBGColor" name="wpkqcg[data][_shortcode_assistant_image_defaultBGColor]" type="text" class="wp-kqcg-color-picker" value="' . (isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultBGColor'}) ? $kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultBGColor'} : '#FFFFFF') . '" />';
-
 							?>
 
 							<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -457,28 +412,90 @@ function wpkqcg_admin_doOptionPage()
 
 									<label><strong><?php esc_html_e('Display the shortcode generator for these user roles', 'kaya-qr-code-generator'); ?></strong></label>
 									<div class="ks-wp-dashboard-page-roles">
-										<?php echo $wpkqcg_customRoles_inputs; ?>
+										<?php
+										$wpkqcg_customRoles = wpkqcg_admin_getUsersRoles();
+										foreach ($wpkqcg_customRoles as $i_role) :
+											$roleKey = sanitize_key($i_role['id']);
+										?>
+											<label for="wpkqcg_shortcode_assistant_to_<?php echo esc_attr($roleKey); ?>">
+												<input
+													id="wpkqcg_shortcode_assistant_to_<?php echo esc_attr($roleKey); ?>"
+													name="wpkqcg[data][_shortcode_assistant_to_<?php echo esc_attr($roleKey); ?>]"
+													value="1"
+													type="checkbox"
+													<?php checked(!empty($kayaQRCodeGenerator->data->{'_shortcode_assistant_to_' . $roleKey}), true); ?> />
+												<?php echo esc_html(translate_user_role($i_role['name'])); ?>
+											</label>
+										<?php endforeach; ?>
 									</div>
+
 									<label><strong><?php esc_html_e('Display the shortcode generator for these post types', 'kaya-qr-code-generator'); ?></strong></label>
 									<div class="ks-wp-dashboard-page-posts">
-										<?php echo $wpkqcg_postTypes_inputs; ?>
+										<?php
+										$wpkqcg_postTypes = wpkqcg_admin_getAllPostTypesAsList();
+										unset($wpkqcg_postTypes['wpkqcg_admin_dashboard']);
+										foreach ($wpkqcg_postTypes as $i_postTypeKey => $i_postTypeValue) :
+											$postType_key = sanitize_key($i_postTypeKey);
+											$postTypeObj  = get_post_type_object($postType_key);
+											if (!$postTypeObj)
+											{
+												continue;
+											}
+										?>
+											<label for="wpkqcg_shortcode_assistant_in_<?php echo esc_attr($postType_key); ?>">
+												<input
+													id="wpkqcg_shortcode_assistant_in_<?php echo esc_attr($postType_key); ?>"
+													name="wpkqcg[data][_shortcode_assistant_in_<?php echo esc_attr($postType_key); ?>]"
+													value="1"
+													type="checkbox"
+													<?php checked(!empty($kayaQRCodeGenerator->data->{'_shortcode_assistant_in_' . $postType_key}), true); ?> />
+												<?php echo esc_html($postTypeObj->label); ?>
+											</label>
+										<?php endforeach; ?>
 									</div>
 
 									<label><strong><?php esc_html_e('Collapsed shortcode generator in editor', 'kaya-qr-code-generator'); ?></strong></label>
-									<?php echo $wpkqcg_lightForm_inputs; ?>
+									<label for="wpkqcg_shortcode_assistant_light">
+										<input
+											id="wpkqcg_shortcode_assistant_light"
+											name="wpkqcg[data][_shortcode_assistant_light]"
+											value="1"
+											type="checkbox"
+											<?php checked(!empty($kayaQRCodeGenerator->data->{'_shortcode_assistant_light'}), true); ?> />
+										<?php esc_html_e('Activate', 'kaya-qr-code-generator'); ?>
+									</label>
 									<p class="description">
 										<?php esc_html_e('Display only the generated shortcode and QR code preview by default. The full generator can be shown or hidden with the toggle button.', 'kaya-qr-code-generator'); ?>
 									</p>
 
-
 									<h4><?php esc_html_e('Generator meta box', 'kaya-qr-code-generator'); ?></h4>
 
+									<?php
+
+									$current_context  = isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'})
+										? $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_context'}
+										: 'normal';
+
+									$current_priority = isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'})
+										? $kayaQRCodeGenerator->data->{'_shortcode_assistant_metabox_priority'}
+										: 'high';
+
+									?>
+
 									<label for="wpkqcg_shortcode_assistant_metabox_context"><strong><?php esc_html_e('Meta box location', 'kaya-qr-code-generator'); ?></strong></label>
-									<?php echo $wpkqcg_metaboxContext_inputs; ?>
+									<select id="wpkqcg_shortcode_assistant_metabox_context" name="wpkqcg[data][_shortcode_assistant_metabox_context]">
+										<option value="normal" <?php selected($current_context, 'normal'); ?>><?php esc_html_e('Normal location', 'kaya-qr-code-generator'); ?></option>
+										<option value="advanced" <?php selected($current_context, 'advanced'); ?>><?php esc_html_e('Advanced location', 'kaya-qr-code-generator'); ?></option>
+									</select>
 									<p class="description"><?php esc_html_e('Choose where the generator meta box is displayed in the editor.', 'kaya-qr-code-generator'); ?></p>
 
 									<label for="wpkqcg_shortcode_assistant_metabox_priority"><strong><?php esc_html_e('Meta box priority', 'kaya-qr-code-generator'); ?></strong></label>
-									<?php echo $wpkqcg_metaboxPriority_inputs; ?>
+									<select id="wpkqcg_shortcode_assistant_metabox_priority" name="wpkqcg[data][_shortcode_assistant_metabox_priority]">
+										<option value="high" <?php selected($current_priority, 'high'); ?>><?php esc_html_e('High priority', 'kaya-qr-code-generator'); ?></option>
+										<option value="core" <?php selected($current_priority, 'core'); ?>><?php esc_html_e('Core priority', 'kaya-qr-code-generator'); ?></option>
+										<option value="default" <?php selected($current_priority, 'default'); ?>><?php esc_html_e('Default priority', 'kaya-qr-code-generator'); ?></option>
+										<option value="low" <?php selected($current_priority, 'low'); ?>><?php esc_html_e('Low priority', 'kaya-qr-code-generator'); ?></option>
+									</select>
 									<p class="description"><?php esc_html_e('Choose the display priority of the generator meta box in the editor.', 'kaya-qr-code-generator'); ?></p>
 
 								</div>
@@ -494,12 +511,24 @@ function wpkqcg_admin_doOptionPage()
 
 									<h4><?php esc_html_e('Default colors', 'kaya-qr-code-generator'); ?></h4>
 
-									<label><strong><?php esc_html_e('Default QR Code color', 'kaya-qr-code-generator'); ?></strong></label>
-									<?php echo $wpkqcg_imageDefaultColor_inputs; ?>
+									<?php
+
+									$default_color    = isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultColor'})
+										? $kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultColor'}
+										: '#000000';
+
+									$default_bg_color = isset($kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultBGColor'})
+										? $kayaQRCodeGenerator->data->{'_shortcode_assistant_image_defaultBGColor'}
+										: '#FFFFFF';
+
+									?>
+
+									<label for="wpkqcg_shortcode_assistant_image_defaultColor"><strong><?php esc_html_e('Default QR Code color', 'kaya-qr-code-generator'); ?></strong></label>
+									<input id="wpkqcg_shortcode_assistant_image_defaultColor" name="wpkqcg[data][_shortcode_assistant_image_defaultColor]" type="text" class="wp-kqcg-color-picker" value="<?php echo esc_attr($default_color); ?>" />
 									<p class="description"><?php esc_html_e('Used when no QR Code color is specified in a shortcode, block or widget.', 'kaya-qr-code-generator'); ?></p>
 
-									<label><strong><?php esc_html_e('Default background color', 'kaya-qr-code-generator'); ?></strong></label>
-									<?php echo $wpkqcg_imageDefaultBGColor_inputs; ?>
+									<label for="wpkqcg_shortcode_assistant_image_defaultBGColor"><strong><?php esc_html_e('Default background color', 'kaya-qr-code-generator'); ?></strong></label>
+									<input id="wpkqcg_shortcode_assistant_image_defaultBGColor" name="wpkqcg[data][_shortcode_assistant_image_defaultBGColor]" type="text" class="wp-kqcg-color-picker" value="<?php echo esc_attr($default_bg_color); ?>" />
 									<p class="description"><?php esc_html_e('Used when no background color is specified in a shortcode, block or widget.', 'kaya-qr-code-generator'); ?></p>
 
 								</div>
@@ -507,18 +536,16 @@ function wpkqcg_admin_doOptionPage()
 								<?php
 
 								wp_nonce_field(
-									'wpkqcg_crud_' . get_current_user_id(),
-									'wpkqcg_crud_edit',
+									'wpkqcg_nonce_' . get_current_user_id(),
+									'wpkqcg_nonce_edit_settings',
 									true,
 									true
 								);
 
 								?>
 
+								<input type="hidden" name="action" value="wpkqcg_edit_settings">
 								<input type="hidden" name="wpkqcg[id]" value="<?php echo esc_attr($kayaQRCodeGenerator->id); ?>" />
-								<input type="hidden" name="wpkqcg_action" value="edit" />
-								<input type="hidden" name="action" value="wpkqcg_qr_code_generator_form">
-								<input type="hidden" name="wpkqcg_target" value="qr_code_generator" />
 
 								<div class="ks-wp-dashboard-page-form-actions">
 
@@ -548,21 +575,19 @@ function wpkqcg_admin_doOptionPage()
 
 								<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 
-									<input type="hidden" name="wpkqcg[id]" value="<?php echo esc_attr($kayaQRCodeGenerator->id); ?>" />
-									<input type="hidden" name="wpkqcg_action" value="delete" />
-									<input type="hidden" name="action" value="wpkqcg_qr_code_generator_form" />
-									<input type="hidden" name="wpkqcg_target" value="qr_code_generator" />
-
 									<?php
 
 									wp_nonce_field(
-										'wpkqcg_crud_' . get_current_user_id(),
-										'wpkqcg_crud_delete',
+										'wpkqcg_nonce_' . get_current_user_id(),
+										'wpkqcg_nonce_delete_settings',
 										true,
 										true
 									);
 
 									?>
+
+									<input type="hidden" name="action" value="wpkqcg_delete_settings">
+									<input type="hidden" name="wpkqcg[id]" value="<?php echo esc_attr($kayaQRCodeGenerator->id); ?>" />
 
 									<div class="ks-wp-dashboard-page-form-actions">
 

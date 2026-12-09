@@ -21,7 +21,10 @@ function wpkqcg_database_installSetup()
 {
 	if (!current_user_can('manage_options'))
 	{
-		wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
+		wp_die(
+			'<p>' . esc_html__('Sorry, you are not allowed to access this page.', 'kaya-qr-code-generator') . '</p>',
+			403
+		);
 	}
 
 	if (!get_option(WPKQCG_QRCODE_GENERATOR_DB))
@@ -60,15 +63,10 @@ function wpkqcg_database_installSetup()
  */
 function wpkqcg_database_installSetupNewSite($new_site)
 {
-	if (!current_user_can('manage_options'))
-	{
-		wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-	}
-
 	// setup default settings for multisite
 	if (is_multisite())
 	{
-		switch_to_blog($new_site->id);
+		switch_to_blog($new_site->blog_id);
 		if (!get_option(WPKQCG_QRCODE_GENERATOR_DB))
 		{
 			// loading localisation before the setup.
@@ -87,11 +85,6 @@ function wpkqcg_database_installSetupNewSite($new_site)
  */
 function wpkqcg_database_defaultValues()
 {
-	if (!current_user_can('manage_options'))
-	{
-		wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-	}
-
 	require_once(WPKQCG_PLUGIN_PATH . 'lib/class.crud_qrcode_generator.php');
 	$kayaQRCodeGenerator = new WPKQCG_qrcode_generator('new');
 }

@@ -17,8 +17,9 @@ class WPKQCG_qrcode_generator
 	public $id;
 	public $data;
 	public $new;
-	public $saved;
-	public $deleted;
+	public $saved = false;
+	public $deleted = false;
+	private $formData  = array();
 
 	/**
 	 * Creates QR Code Generator Object.
@@ -26,9 +27,12 @@ class WPKQCG_qrcode_generator
 	 *
 	 * @param string $action : 'all' will load all QR Code Generator records into $kayaQRCodeGenerator
 	 * @param string $action : 'new' will load new QR Code Generator with defaults
+	 * @param array  $formData	Form data
 	 */
-	public function __construct($action = 'all')
+	public function __construct($action = 'all', $formData = array())
 	{
+		$this->formData = is_array($formData) ? $formData : array();
+
 		if ($action == 'all') $this->load_all();
 		elseif ($action == 'new') $this->load_new();
 		elseif ($action == 'update') $this->update();
@@ -42,11 +46,6 @@ class WPKQCG_qrcode_generator
 	 */
 	private function default_new()
 	{
-		if (!current_user_can('manage_options'))
-		{
-			wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-		}
-
 		$new_qcg = array();
 		$new_qcg['new'] = true;
 		$new_qcg['id'] = WPKQCG_QRCODE_GENERATOR_DB;
@@ -56,6 +55,7 @@ class WPKQCG_qrcode_generator
 		$new_qcg['data']['_shortcode_assistant_to_author']			= true;
 		$new_qcg['data']['_shortcode_assistant_to_contributor']		= true;
 		$new_qcg['data']['_shortcode_assistant_to_subscriber']		= true;
+
 		// add super admin role if multisite
 		if (is_multisite())
 		{
@@ -75,8 +75,8 @@ class WPKQCG_qrcode_generator
 			}
 		}
 
-		$new_qcg['data']['_shortcode_assistant_in_page']	= true;
-		$new_qcg['data']['_shortcode_assistant_in_post']	= true;
+		$new_qcg['data']['_shortcode_assistant_in_page'] = true;
+		$new_qcg['data']['_shortcode_assistant_in_post'] = true;
 
 		// add all public post types
 		$wpkqcg_postTypes = wpkqcg_admin_getAllPostTypesAsList();
@@ -112,15 +112,13 @@ class WPKQCG_qrcode_generator
 
 	/**
 	 * Loads defaults into class attributes
+	 *
+	 * @return bool
 	 */
 	private function load_new()
 	{
-		if (!current_user_can('manage_options'))
-		{
-			wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-		}
-
 		$kayaQRCodeGenerator = stripslashes_deep($this->default_new());
+
 		if (empty($kayaQRCodeGenerator)) return false;
 
 		return $this->create($kayaQRCodeGenerator);
@@ -128,14 +126,13 @@ class WPKQCG_qrcode_generator
 
 	/**
 	 * Creates new QR Code Generator record
+	 * 
+	 * @param array  $kayaQRCodeGenerator	defaults plugin settings data
+	 *
+	 * @return bool
 	 */
 	private function create($kayaQRCodeGenerator)
 	{
-		if (!current_user_can('manage_options'))
-		{
-			wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-		}
-
 		$this->saved = false;
 
 		if (empty($kayaQRCodeGenerator)) return false;
@@ -151,7 +148,7 @@ class WPKQCG_qrcode_generator
 
 				$preparedSettingsData = $this->prepare($kayaQRCodeGenerator);
 
-				if ($currentSettingsData == $preparedSettingsData)
+				if ($currentSettingsData === $preparedSettingsData)
 				{
 					$this->saved = true;
 				}
@@ -164,46 +161,33 @@ class WPKQCG_qrcode_generator
 	/**
 	 * Updates QR Code Generator record and call update functions.
 	 * Set $this->saved on success.
+	 *
+	 * @return bool
 	 */
 	private function update()
 	{
-		if (!current_user_can('manage_options'))
-		{
-			wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-		}
-
 		$this->saved = false;
 
-		if (empty($_POST) || empty($_POST['wpkqcg']) || empty($_POST['wpkqcg_crud_edit'])) return '';
-
-		if (wp_verify_nonce($_POST['wpkqcg_crud_edit'], 'wpkqcg_crud_' . get_current_user_id()))
+		if (empty($this->formData) || !isset($this->formData['id']))
 		{
-			$kayaQRCodeGenerator = $_POST['wpkqcg'];
+			return false;
+		}
 
-			if (empty($kayaQRCodeGenerator) || !isset($kayaQRCodeGenerator['id'])) return '';
+		$preparedSettingsData = $this->prepare($this->formData);
 
-			$preparedSettingsData = $this->prepare($kayaQRCodeGenerator);
+		$this->saved = update_option(WPKQCG_QRCODE_GENERATOR_DB, $preparedSettingsData, false);
 
-			$this->saved = update_option(WPKQCG_QRCODE_GENERATOR_DB, $preparedSettingsData, false);
-
-			if (!$this->saved)
+		if (!$this->saved)
+		{
+			$currentSettingsData = get_option(WPKQCG_QRCODE_GENERATOR_DB);
+			if ($currentSettingsData === $preparedSettingsData)
 			{
-				$currentSettingsData = get_option(WPKQCG_QRCODE_GENERATOR_DB);
-
-				if ($currentSettingsData == $preparedSettingsData)
-				{
-					// new settings value is same as current settings value
-					$this->saved = true;
-				}
+				// new settings value is same as current settings value
+				$this->saved = true;
 			}
 		}
 
-		WPKQCG_Admin_Dashboard::addAdminNotice(
-			($this->saved)
-				? __('QR Code Generator settings saved successfully.', 'kaya-qr-code-generator')
-				: __('QR Code Generator settings failed to save.', 'kaya-qr-code-generator'),
-			$this->saved
-		);
+		return $this->saved;
 	}
 
 	/**
@@ -212,39 +196,25 @@ class WPKQCG_qrcode_generator
 	 */
 	private function destroy()
 	{
-		if (!current_user_can('manage_options'))
-		{
-			wp_die('<p>' . __('You do not have sufficient permissions.') . '</p>');
-		}
-
 		$this->deleted = false;
-		$created = false;
+		$this->saved = false;
 
-		if (empty($_POST) || empty($_POST['wpkqcg']) || empty($_POST['wpkqcg_crud_delete'])) return '';
-
-		if (wp_verify_nonce($_POST['wpkqcg_crud_delete'], 'wpkqcg_crud_' . get_current_user_id()))
+		if (empty($this->formData) || !isset($this->formData['id']))
 		{
-			$kayaQRCodeGenerator = $_POST['wpkqcg'];
-
-			if (empty($kayaQRCodeGenerator) || !isset($kayaQRCodeGenerator['id'])) return '';
-
-			$this->deleted = delete_option(WPKQCG_QRCODE_GENERATOR_DB);
-
-			// The option may already have been deleted.
-			if (!$this->deleted && !get_option(WPKQCG_QRCODE_GENERATOR_DB, false))
-			{
-				$this->deleted = true;
-			}
-
-			$created = $this->load_new();
+			return false;
 		}
 
-		WPKQCG_Admin_Dashboard::addAdminNotice(
-			($this->deleted && $created)
-				? __('QR Code Generator settings reset successfully.', 'kaya-qr-code-generator')
-				: __('QR Code Generator settings failed to reset.', 'kaya-qr-code-generator'),
-			$this->deleted
-		);
+		$this->deleted = update_option(WPKQCG_QRCODE_GENERATOR_DB, '', false);
+
+		// The option may already have been deleted.
+		if (!$this->deleted && !get_option(WPKQCG_QRCODE_GENERATOR_DB, false))
+		{
+			$this->deleted = true;
+		}
+
+		$this->saved = $this->load_new();
+
+		return ($this->deleted && $this->saved) ? true : false;
 	}
 
 	/**
@@ -252,11 +222,11 @@ class WPKQCG_qrcode_generator
 	 *
 	 * @param array $q : raw QR Code Generator associative array from $_POST
 	 *
-	 * @return array : array prepared for database insertion
+	 * @return string : base64 encoded string prepared for database insertion
 	 */
 	private function prepare($q)
 	{
-		if (empty($q) || empty($q['data']) || empty($q['id'])) return '';
+		if (empty($q) || !is_array($q) || empty($q['data']) || empty($q['id'])) return '';
 
 		$attributes = array();
 		$bools = array();
@@ -285,7 +255,15 @@ class WPKQCG_qrcode_generator
 
 		foreach ($attributes as $att)
 		{
-			$attributes[$att] = !empty($q['data'][$att]) ? esc_attr(sanitize_text_field($q['data'][$att])) : '';
+			$raw_val = !empty($q['data'][$att]) ? sanitize_text_field($q['data'][$att]) : '';
+
+			if (in_array($att, array('_shortcode_assistant_image_defaultColor', '_shortcode_assistant_image_defaultBGColor'), true) && !empty($raw_val))
+			{
+				$hex		= ltrim($raw_val, '#');
+				$raw_val	= (ctype_xdigit($hex) && in_array(strlen($hex), array(3, 4, 6, 8), true)) ? '#' . $hex : '';
+			}
+
+			$attributes[$att] = $raw_val;
 		}
 
 		foreach ($bools as $b)
@@ -306,26 +284,23 @@ class WPKQCG_qrcode_generator
 	{
 		$settingsData = get_option(WPKQCG_QRCODE_GENERATOR_DB);
 
-		if (empty($settingsData))
-		{
-			$this->load_new();
-			$settingsData = get_option(WPKQCG_QRCODE_GENERATOR_DB);
-		}
-
 		if (!empty($settingsData))
 		{
 			$kayaQRCodeGenerator = stripslashes_deep($settingsData);
 			$this->id = WPKQCG_QRCODE_GENERATOR_DB;
-			$data_attributes = stripslashes_deep(unserialize(base64_decode($kayaQRCodeGenerator)));
+			$data_attributes = stripslashes_deep(unserialize(base64_decode($kayaQRCodeGenerator), array('allowed_classes' => false)));
 
 			if (empty($data_attributes) || !is_array($data_attributes)) return '';
 
 			if (!isset($this->data))
 				$this->data = new stdClass();
 
-			foreach ($data_attributes as $attr => $val)
+			foreach ($data_attributes as $i_attr => $i_val)
 			{
-				$this->data->$attr = $val;
+				$attribute = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $i_attr);
+				$value = sanitize_text_field($i_val);
+
+				$this->data->{$attribute} = $value;
 			}
 			$this->new = false;
 		}

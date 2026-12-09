@@ -113,9 +113,9 @@ class WPKQCG_Metabox_qrcodemetabox
 		$shortcodeGenerated = '[kaya_qrcode]';
 
 		// img preview preparation
-		$currentPostID			= isset($_GET['post']) ? $_GET['post'] : (isset($_POST['post_ID']) ? $_POST['post_ID'] : false);
+		$currentPostID			= (is_object($post) && !empty($post->ID)) ? (int) $post->ID : 0;
 		$currentPostPermalink	= (!empty($currentPostID) ? get_permalink($currentPostID) : '');
-		$currentAdminURL		= (isset($_SERVER['HTTPS']) ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
+		$currentAdminURL		= admin_url(!empty($currentPostID) ? 'post.php?post=' . $currentPostID . '&action=edit' : 'post-new.php');
 		$formFieldsValidated	= WPKQCG_Forms_QRCode::validate_fields($formFieldsDefaultValues);
 
 		// notice html
@@ -135,7 +135,7 @@ class WPKQCG_Metabox_qrcodemetabox
 		// shortcode html
 		$qrcodeShortcodeHTML = '<input type="hidden" id="wpkqcg_shortcode_generator_sc_name" value="kaya_qrcode" />';
 		$qrcodeShortcodeHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_sc_name_dynamic" value="kaya_qrcode_dynamic" />';
-		$qrcodeShortcodeHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_fields_default" value="' . esc_attr(json_encode($formFieldsDefaultValues)) . '" />';
+		$qrcodeShortcodeHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_fields_default" value="' . esc_attr(wp_json_encode($formFieldsDefaultValues)) . '" />';
 		$qrcodeShortcodeHTML .= '<div style="display:flex;align-items:center;gap:12px;overflow-x:auto;margin-top:16px;padding:14px 16px;background:rgba(0,0,0,.07);border:1px solid #dcdcde;border-radius:5px;">'
 			. '<code id="wpkqcg_shortcode_generator_display" style="display:block;flex:1 1 auto;min-width:0;color:#1d2327;background-color:transparent;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;" >'
 			. esc_html($shortcodeGenerated)
@@ -153,7 +153,7 @@ class WPKQCG_Metabox_qrcodemetabox
 			. '</div>';
 
 		// img html
-		$qrcodeImgHTML = '<input type="hidden" id="wpkqcg_shortcode_generator_content_post_id" value="' . esc_attr($currentPostID) . '" />';
+		$qrcodeImgHTML = '<input type="hidden" id="wpkqcg_shortcode_generator_content_post_id" value="' . esc_attr((string) $currentPostID) . '" />';
 		$qrcodeImgHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_content_url_admin" value="' . esc_attr(esc_url($currentAdminURL)) . '" />';
 		$qrcodeImgHTML .= '<input type="hidden" id="wpkqcg_shortcode_generator_content_url_default" value="' . esc_attr(esc_url($currentPostPermalink)) . '" />';
 		$qrcodeImgHTML .= '<div id="wpkqcg_shortcode_generator_preview_img" style="flex-direction: column; align-items: center; justify-content: center;">';
@@ -294,6 +294,7 @@ class WPKQCG_Metabox_qrcodemetabox
 		</script>";
 
 		// display metabox HTML content
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- All dynamic values inside $output are escaped via esc_html(), esc_attr(), and esc_url(); inline styles, script, and form handlers are intentionally preserved.
 		echo $output;
 	}
 }

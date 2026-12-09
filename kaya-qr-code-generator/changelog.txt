@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 1.8.0 =
+
+* Improved: Harmonized and strengthened security for administrator actions.
+* Fixed: Replaced `rand()` with `wp_rand()` for secure random identifier generation.
+* Security: Prevented XSS via crafted URI schemes in QR code links (reported by Het Kalariya via WPScan).
+* Changed: Updated minimum required PHP version to 7.0 and WordPress 5.8 or higher.
+
 = 1.7.2 =
 
 * Fixed: Added data attributes fallback for QR code generation when hidden input fields are stripped or missing from the DOM (e.g., Ninja Forms success messages).
